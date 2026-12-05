@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ categories[category] if category else 'Exhibition' }} | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+{% if not category %}
+  <h1>Virtual exhibition</h1>
+  <p>Choose a collection to see its pieces.</p>
+  <div class="category-grid">
+    <a class="category-tile" href="{{ url_for('exhibition_category', category='kasu-mala') }}"><strong>Kasu Mala</strong>Necklaces of gold coins stamped with Lakshmi</a>
+    <a class="category-tile" href="{{ url_for('exhibition_category', category='temple-jewelry') }}"><strong>Temple Jewelry</strong>Deity motifs, rubies and long hārams</a>
+    <a class="category-tile" href="{{ url_for('exhibition_category', category='jhumkas') }}"><strong>Jhumkas</strong>Bell-shaped earrings in pearl and kundan</a>
+    <a class="category-tile" href="{{ url_for('exhibition_category', category='vanki') }}"><strong>Vanki</strong>Armlets worn on the upper arm</a>
+  </div>
+  <a class="btn ghost" href="{{ url_for('user_dashboard') }}">Back to dashboard</a>
+{% else %}
+  <p><a href="{{ url_for('virtual_exhibition') }}">All collections</a></p>
+  <h1>{{ categories[category] }}</h1>
+  {% if items %}
+  <div class="item-grid">
+    {% for item in items %}
+    <article class="item">
+      <div class="frame"><img src="{{ url_for('static', filename='images/' ~ item.image) }}" alt="{{ item.name }}" loading="lazy"
+        onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder.svg') }}'"></div>
+      <h3>{{ item.name }}</h3>
+      <div class="spec"><span>{{ item.metal }}</span><span>{{ item.weight_g }} g</span></div>
+      <div class="price">{{ item.price | inr }}</div>
+      <div class="buttons">
+        {% if item.item_id in saved %}
+          <button class="btn ghost small" disabled>In wishlist</button>
+        {% else %}
+          <button class="btn ghost small" data-post="/api/wishlist/add" data-item="{{ item.item_id }}" data-done="In wishlist">Add to wishlist</button>
+        {% endif %}
+        <button class="btn small" data-post="/api/cart/add" data-item="{{ item.item_id }}">Add to cart</button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="empty">No pieces are listed in this collection yet. Run <code>python seed_items.py</code> to load the catalogue.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

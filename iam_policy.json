@@ -1,0 +1,33 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "JewelryTables",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:BatchGetItem",
+        "dynamodb:BatchWriteItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/UserTable",
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/ItemsTable",
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/ItemsTable/index/category-index",
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/WishlistTable",
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/CartTable",
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/CouponTable",
+        "arn:aws:dynamodb:ap-southeast-2:857145818544:table/OrdersTable"
+      ]
+    },
+    {
+      "Sid": "OptionalCouponEmail",
+      "Effect": "Allow",
+      "Action": ["ses:SendEmail"],
+      "Resource": "*"
+    }
+  ]
+}

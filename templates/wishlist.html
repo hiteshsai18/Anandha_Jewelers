@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Wishlist | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<h1>Your wishlist</h1>
+{% if entries %}
+<div class="rows">
+  {% for e in entries %}
+  <div class="row">
+    <img src="{{ url_for('static', filename='images/' ~ e.image) }}" alt="{{ e.name }}"
+      onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder.svg') }}'">
+    <div>
+      <h3>{{ e.name }}</h3>
+      <div class="spec">{{ e.metal }}, {{ e.weight_g }} g. Saved {{ e.added_date[:10] }}</div>
+      <strong>{{ e.price | inr }}</strong>
+    </div>
+    <div class="controls">
+      <button class="btn small" data-post="/api/wishlist/move_to_cart" data-item="{{ e.item_id }}" data-reload>Move to cart</button>
+      <button class="btn quiet small" data-post="/api/wishlist/remove" data-item="{{ e.item_id }}" data-reload>Remove</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <p>Your wishlist is empty. Browse the exhibition and save the pieces you love.</p>
+  <a class="btn" href="{{ url_for('virtual_exhibition') }}">Browse the exhibition</a>
+</div>
+{% endif %}
+<p style="margin-top:2rem"><a href="{{ url_for('user_dashboard') }}">Back to dashboard</a></p>
+{% endblock %}

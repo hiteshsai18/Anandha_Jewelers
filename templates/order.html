@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Order placed' if order else 'Billing' }} | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+{% if order %}
+  <h1>Thank you, {{ order.customer }}</h1>
+  <p>Your order <strong>{{ order.order_id }}</strong> is placed. Pay {{ order.total | inr }} in cash when it is delivered to {{ order.address }}.</p>
+  <div class="summary" style="max-width:34rem">
+    {% for i in order['items'] %}<div class="line"><span>{{ i.name }} &times; {{ i.quantity }}</span><span>{{ (i.price * i.quantity) | inr }}</span></div>{% endfor %}
+    {% if order.discount %}<div class="line"><span>Coupon {{ order.coupon_code }}</span><span>&minus;{{ order.discount | inr }}</span></div>{% endif %}
+    <div class="line total"><span>Total</span><span>{{ order.total | inr }}</span></div>
+  </div>
+  <p style="margin-top:2rem"><a class="btn" href="{{ url_for('user_dashboard') }}">Back to dashboard</a></p>
+{% else %}
+  <h1>Billing details</h1>
+  <div class="layout-two">
+    <form method="post" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field-row">
+        <div class="field"><label for="first_name">First name</label><input type="text" id="first_name" name="first_name" value="{{ form.first_name }}" required></div>
+        <div class="field"><label for="last_name">Last name</label><input type="text" id="last_name" name="last_name" value="{{ form.last_name }}" required></div>
+      </div>
+      <div class="field"><label for="street_address">Street address</label><input type="text" id="street_address" name="street_address" value="{{ form.street_address }}" required></div>
+      <div class="field-row">
+        <div class="field"><label for="city">Town or city</label><input type="text" id="city" name="city" value="{{ form.city }}" required></div>
+        <div class="field"><label for="state">State</label><input type="text" id="state" name="state" value="{{ form.state }}" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="postal_code">Postal code</label><input type="text" id="postal_code" name="postal_code" value="{{ form.postal_code }}" inputmode="numeric" required></div>
+        <div class="field"><label for="phone">Phone</label><input type="tel" id="phone" name="phone" value="{{ form.phone }}" required></div>
+      </div>
+      <p class="hint">Payment: cash on delivery.</p>
+      <button class="btn" type="submit">Place order</button>
+      <a class="btn quiet" href="{{ url_for('checkout') }}">Back to cart</a>
+    </form>
+    <aside class="summary">
+      <h2>Your order</h2>
+      {% for l in cart.lines %}<div class="line"><span>{{ l.name }} &times; {{ l.quantity }}</span><span>{{ l.line_total | inr }}</span></div>{% endfor %}
+      <div class="line"><span>Subtotal</span><span>{{ cart.subtotal | inr }}</span></div>
+      {% if cart.coupon %}<div class="line"><span>Coupon {{ cart.coupon.code }}</span><span>&minus;{{ cart.discount | inr }}</span></div>{% endif %}
+      <div class="line total"><span>Total</span><span>{{ cart.total | inr }}</span></div>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

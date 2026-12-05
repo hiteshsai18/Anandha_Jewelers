@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Jewelry quiz | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<h1>Jewelry quiz</h1>
+<p>Answer all {{ questions|length }} questions. Score {{ pass_mark }} or more to earn a {{ discount }}% coupon.</p>
+
+{% if result %}
+  <div class="result {{ '' if result.passed else 'fail' }}">
+    <h2>You scored {{ result.score }} out of {{ result.total }}</h2>
+    {% if result.passed %}
+      <p>You earned a {{ discount }}% coupon. It is saved to your account.</p>
+      <div class="coupon"><code>{{ result.code }}</code></div>
+      <a class="btn" href="{{ url_for('checkout') }}">Use it in your cart</a>
+    {% else %}
+      <p>You needed {{ pass_mark }}. Check the answers you missed below and try again.</p>
+    {% endif %}
+    {% set missed = result.review | rejectattr('right') | list %}
+    {% if missed %}
+      <h3 style="margin-top:1.5rem">Answers you missed</h3>
+      <ul class="review">{% for r in missed %}<li>{{ r.text }} <strong>{{ r.answer }}</strong></li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+{% endif %}
+
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for q in questions %}
+  {% set n = loop.index0 %}
+  <fieldset class="question">
+    <legend>{{ loop.index }}. {{ q.text }}</legend>
+    {% for opt in q.options %}
+      <label><input type="radio" name="q{{ n }}" value="{{ loop.index0 }}" required> {{ opt }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button class="btn" type="submit">Submit answers</button>
+  <a class="btn quiet" href="{{ url_for('user_dashboard') }}">Back to dashboard</a>
+</form>
+{% endblock %}

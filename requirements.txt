@@ -1,0 +1,4 @@
+Flask==3.0.3
+Werkzeug==3.0.3
+boto3==1.35.39
+gunicorn==22.0.0

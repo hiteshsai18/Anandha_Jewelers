@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>South Indian bridal jewelry, chosen piece by piece</h1>
+    <p class="lead">Browse Kasu Mala, temple jewelry, jhumkas and vanki in our virtual exhibition. Save your favourites, take the quiz to earn a coupon, and order when you are ready.</p>
+    <div class="actions">
+      {% if logged_in %}
+        <a class="btn" href="{{ url_for('virtual_exhibition') }}">Visit the exhibition</a>
+      {% else %}
+        <a class="btn" href="{{ url_for('register') }}">Create an account</a>
+        <a class="btn ghost" href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+  <figure><img src="{{ url_for('static', filename='images/hero-necklace.svg') }}" alt="A gold Kasu Mala coin necklace"></figure>
+</section>
+
+<section class="band" id="about">
+  <h2>About us</h2>
+  <p>South Indian jewelry is known for intricate designs and cultural meaning. From temple jewelry showing deities to the pieces a bride wears on her wedding day, every ornament carries a story of tradition and craftsmanship.</p>
+</section>
+
+<section class="band" id="contact">
+  <h2>Contact us</h2>
+  <p>Questions about a piece or an order? Write to <a href="mailto:contact@southindianjewelry.com">contact@southindianjewelry.com</a>.</p>
+</section>
+{% endblock %}

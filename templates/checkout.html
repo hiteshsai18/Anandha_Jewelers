@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Cart | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if cart.lines %}
+<div class="layout-two">
+  <div class="rows">
+    {% for l in cart.lines %}
+    <div class="row">
+      <img src="{{ url_for('static', filename='images/' ~ l.image) }}" alt="{{ l.name }}"
+        onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/placeholder.svg') }}'">
+      <div>
+        <h3>{{ l.name }}</h3>
+        <div class="spec">{{ l.metal }}, {{ l.weight_g }} g. {{ l.price | inr }} each</div>
+        <strong>{{ l.line_total | inr }}</strong>
+      </div>
+      <div class="controls">
+        <label class="sr" for="q-{{ l.item_id }}" style="position:absolute;left:-9999px">Quantity for {{ l.name }}</label>
+        <input type="number" id="q-{{ l.item_id }}" min="1" max="5" value="{{ l.quantity }}" data-qty-item="{{ l.item_id }}">
+        <button class="btn quiet small" data-post="/api/cart/remove" data-item="{{ l.item_id }}" data-reload>Remove</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <aside class="summary">
+    <h2>Order total</h2>
+    {% if cart.coupon %}
+      <div class="applied"><span>Coupon <strong>{{ cart.coupon.code }}</strong> ({{ cart.coupon.discount_percent }}% off)</span>
+        <form method="post" action="{{ url_for('coupon_remove') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn quiet small" type="submit">Remove</button></form></div>
+    {% else %}
+      <form class="coupon-form" method="post" action="{{ url_for('coupon_apply') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label for="code" style="position:absolute;left:-9999px">Coupon code</label>
+        <input type="text" id="code" name="code" placeholder="Coupon code" autocomplete="off">
+        <button class="btn ghost" type="submit">Apply</button>
+      </form>
+    {% endif %}
+    <dl>
+      <div class="line"><dt>Subtotal</dt><dd style="margin:0">{{ cart.subtotal | inr }}</dd></div>
+      <div class="line"><dt>Discount</dt><dd style="margin:0">{% if cart.discount %}&minus;{{ cart.discount | inr }}{% else %}{{ 0 | inr }}{% endif %}</dd></div>
+      <div class="line total"><dt>Total</dt><dd style="margin:0">{{ cart.total | inr }}</dd></div>
+    </dl>
+    <a class="btn" style="margin-top:1.25rem;width:100%;text-align:center" href="{{ url_for('order') }}">Continue to billing</a>
+  </aside>
+</div>
+{% else %}
+<div class="empty">
+  <p>Your cart is empty. Add pieces from the exhibition or move them over from your wishlist.</p>
+  <a class="btn" href="{{ url_for('virtual_exhibition') }}">Browse the exhibition</a>
+  <a class="btn ghost" href="{{ url_for('wishlist') }}">Open wishlist</a>
+</div>
+{% endif %}
+{% endblock %}

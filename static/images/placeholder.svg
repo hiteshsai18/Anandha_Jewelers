@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B5A4E"/><stop offset="1" stop-color="#0B2A25"/></linearGradient>
+<radialGradient id="g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#F6DE9B"/><stop offset="0.6" stop-color="#C79A3B"/><stop offset="1" stop-color="#8A6416"/></radialGradient></defs>
+<rect width="400" height="400" fill="url(#b)"/>
+<circle cx="200" cy="190" r="70" fill="none" stroke="url(#g)" stroke-width="14"/>
+<circle cx="200" cy="190" r="34" fill="none" stroke="#C79A3B" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M200,262 L186,300 L214,300Z" fill="url(#g)"/>
+<text x="200" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#E7C877">Photo coming soon</text></svg>

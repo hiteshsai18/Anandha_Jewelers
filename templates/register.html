@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create account | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<div class="form-panel">
+  <h1 style="font-size:1.8rem">Create an account</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ email or '' }}" autocomplete="email" required></div>
+    <div class="field"><label for="username">Username</label>
+      <input type="text" id="username" name="username" value="{{ username or '' }}" autocomplete="nickname" required></div>
+    <div class="field"><label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+      <p class="hint">At least 8 characters.</p></div>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p style="margin-top:1.25rem">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

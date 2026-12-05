@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Sri Anandha Jewelers{% endblock %}
+{% block content %}
+<div class="dash">
+  <section>
+    <h1>Welcome back, {{ username }}</h1>
+    <h2>Your coupons</h2>
+    {% if coupons %}
+      {% for c in coupons %}
+        <div class="coupon"><code>{{ c.code }}</code>
+          <div>{{ c.discount_percent }}% off your next order. Enter it in your cart.</div></div>
+      {% endfor %}
+    {% else %}
+      <p>You have no coupons yet. Score {{ pass_mark }} or more out of 15 in the jewelry quiz to earn one.</p>
+      <a class="btn" href="{{ url_for('quiz') }}">Take the quiz</a>
+    {% endif %}
+  </section>
+  <section>
+    <h2>Go to</h2>
+    <ul class="link-list">
+      <li><a href="{{ url_for('virtual_exhibition') }}">Virtual exhibition</a></li>
+      <li><a href="{{ url_for('wishlist') }}">Wishlist <span>{{ wishlist_count }} {{ 'piece' if wishlist_count == 1 else 'pieces' }}</span></a></li>
+      <li><a href="{{ url_for('checkout') }}">Cart <span>{{ cart_count }} {{ 'piece' if cart_count == 1 else 'pieces' }}</span></a></li>
+      <li><a href="{{ url_for('quiz') }}">Jewelry quiz</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
