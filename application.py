@@ -153,7 +153,29 @@ def cart_summary(email):
     return {"lines": lines, "subtotal": subtotal, "discount": discount,
             "total": subtotal - discount, "coupon": coupon}
 
+def _deliver(to_email, subject, body):
+    user = os.environ.get("SMTP_USER")
+    password = os.environ.get("SMTP_PASSWORD")
+    if not user or not password:
+        return
+    msg = EmailMessage()
+    msg["From"] = f"Sri Anandha Jewelers <{user}>"
+    msg["To"] = to_email
+    msg["Subject"] = subject
+    msg.set_content(body)
+    try:
+        with smtplib.SMTP(os.environ.get("SMTP_HOST", "smtp.gmail.com"),
+                          int(os.environ.get("SMTP_PORT", 587)), timeout=15) as server:
+            server.starttls()
+            server.login(user, password)
+            server.send_message(msg)
+    except (smtplib.SMTPException, OSError) as exc:
+        print("Email error:", exc)
 
+
+def send_email(to_email, subject, body):
+    """Send in a background thread so checkout never waits on the mail server."""
+    threading.Thread(target=_deliver, args=(to_email, subject, body), daemon=True).start()
 def send_coupon_email(to_email, username, code):
     """Optional: email the coupon through SES when SES_SENDER is configured."""
     sender = os.environ.get("SES_SENDER")
