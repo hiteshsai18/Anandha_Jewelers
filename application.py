@@ -194,7 +194,16 @@ def send_coupon_email(to_email, username, code):
         )
     except ClientError as exc:  # never block the quiz result on email problems
         print("SES error:", exc)
-
+def send_order_email(order):
+    lines = [f"- {i['name']} x {i['quantity']}: {inr(i['price'] * i['quantity'])}" for i in order["items"]]
+    if order["discount"]:
+        lines.append(f"Coupon {order['coupon_code']}: -{inr(order['discount'])}")
+    body = (f"Hi {order['customer']},\n\nThank you for your order {order['order_id']}.\n\n"
+            + "\n".join(lines)
+            + f"\n\nTotal: {inr(order['total'])} (cash on delivery)\n"
+              f"Delivery address: {order['address']}\n"
+              f"Phone: {order['phone']}\n\nSri Anandha Jewelers\n")
+    send_email(order["email"], f"Order {order['order_id']} confirmed", body)
 
 # --------------------------------------------------------------------------
 # CSRF protection (forms send _csrf, fetch() sends X-CSRF-Token)
