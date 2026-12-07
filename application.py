@@ -4,9 +4,12 @@ Flask + DynamoDB, designed to run on EC2 with an IAM role (no access keys in cod
 """
 import os
 import secrets
+import smtplib
+import threading
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
+from email.message import EmailMessage
 from functools import wraps
 
 import boto3
@@ -153,6 +156,7 @@ def cart_summary(email):
     return {"lines": lines, "subtotal": subtotal, "discount": discount,
             "total": subtotal - discount, "coupon": coupon}
 
+
 def _deliver(to_email, subject, body):
     user = os.environ.get("SMTP_USER")
     password = os.environ.get("SMTP_PASSWORD")
@@ -176,24 +180,14 @@ def _deliver(to_email, subject, body):
 def send_email(to_email, subject, body):
     """Send in a background thread so checkout never waits on the mail server."""
     threading.Thread(target=_deliver, args=(to_email, subject, body), daemon=True).start()
+
+
 def send_coupon_email(to_email, username, code):
-    """Optional: email the coupon through SES when SES_SENDER is configured."""
-    sender = os.environ.get("SES_SENDER")
-    if not sender:
-        return
-    try:
-        boto3.client("ses", region_name=REGION).send_email(
-            Source=sender,
-            Destination={"ToAddresses": [to_email]},
-            Message={
-                "Subject": {"Data": f"Your {DISCOUNT_PERCENT}% coupon from Sri Anandha Jewelers"},
-                "Body": {"Text": {"Data": (
-                    f"Hi {username},\n\nCongratulations on passing the jewelry quiz!\n"
-                    f"Use coupon {code} at checkout for {DISCOUNT_PERCENT}% off.\n")}},
-            },
-        )
-    except ClientError as exc:  # never block the quiz result on email problems
-        print("SES error:", exc)
+    send_email(to_email, f"Your {DISCOUNT_PERCENT}% coupon from Sri Anandha Jewelers",
+               f"Hi {username},\n\nCongratulations on passing the jewelry quiz!\n"
+               f"Use coupon {code} at checkout for {DISCOUNT_PERCENT}% off.\n")
+
+
 def send_order_email(order):
     lines = [f"- {i['name']} x {i['quantity']}: {inr(i['price'] * i['quantity'])}" for i in order["items"]]
     if order["discount"]:
@@ -204,6 +198,7 @@ def send_order_email(order):
               f"Delivery address: {order['address']}\n"
               f"Phone: {order['phone']}\n\nSri Anandha Jewelers\n")
     send_email(order["email"], f"Order {order['order_id']} confirmed", body)
+
 
 # --------------------------------------------------------------------------
 # CSRF protection (forms send _csrf, fetch() sends X-CSRF-Token)
@@ -549,6 +544,7 @@ def order():
             "coupon_code": cart["coupon"]["code"] if cart["coupon"] else None,
         }
         orders_table.put_item(Item=placed)
+        send_order_email(placed)
         with cart_table.batch_writer() as batch:
             for line in cart["lines"]:
                 batch.delete_item(Key={"email": email, "item_id": line["item_id"]})
